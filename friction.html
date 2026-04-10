@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart1STUDENTS</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap');
+        
+        :root {
+            --primary: #4f46e5;
+            --primary-glow: rgba(79, 70, 229, 0.15);
+            --bg-light: #f8fafc;
+            --glass-white: rgba(255, 255, 255, 0.9);
+        }
+
+        body { 
+            font-family: 'Anuphan', sans-serif; 
+            background: var(--bg-light); 
+            color: #1e293b;
+            overscroll-behavior-y: contain;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(14, 165, 233, 0.05) 0px, transparent 50%);
+        }
+
+        .glass-panel {
+            background: var(--glass-white);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 24px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 8px 12px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 11px;
+            color: #94a3b8;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @media (min-width: 768px) {
+            .nav-item { flex-direction: row; font-size: 0.9rem; padding: 10px 22px; gap: 10px; }
+        }
+
+        .nav-item.active { 
+            color: var(--primary); 
+            background: rgba(79, 70, 229, 0.08);
+        }
+        .image_logo {
+            display: flex;
+            align-items: center;
+            margin-right: auto;
+            margin-left: auto;
+            width: 25%;
+        }
+        .btn-glow {
+            background: var(--primary); color: white; padding: 14px 28px; border-radius: 18px;
+            font-weight: 700; transition: all 0.3s; box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.4);
+        }
+
+        .input-aero {
+            background: white; border: 1.5px solid #e2e8f0; border-radius: 16px;
+            padding: 12px 18px; width: 100%; transition: 0.3s; appearance: none;
+        }
+
+        .view-section { display: none; opacity: 0; transform: translateY(10px); }
+        .view-section.active { display: block; animation: appear 0.4s forwards; }
+        @keyframes appear { to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            .content-padding { padding-bottom: 100px; }
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col">
+
+    <div id="auth-screen" class="fixed inset-0 z-[9999] bg-white flex items-center justify-center p-6">
+        <div class="w-full max-w-md space-y-8">
+            <div class="text-center">
+                <img src="https://cdn.discordapp.com/attachments/1487445558892429438/1490374296487596032/image.png?ex=69d86ffa&is=69d71e7a&hm=103e8615ce8fb5ea03ea8e1ef622b6d5fc1cf318eaadce862d62034b621afe87" class="image_logo">
+                <h1 class="text-3xl font-black tracking-tighter mt-4">SMART 1 <span class="text-indigo-600 italic">STUDENTS</span></h1>
+            </div>
+
+            <div id="auth-login" class="glass-panel p-8 space-y-4 shadow-xl border-slate-100">
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-1">ชื่อผู้ใช้งาน</label>
+                    <input type="text" id="l-user" class="input-aero" placeholder="กรอกชื่อผู้ใช้งาน">
+                </div>
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-1">รหัสผ่าน</label>
+                    <input type="password" id="l-pass" class="input-aero" placeholder="กรอกรหัสผ่าน">
+                </div>
+                <button onclick="App.Auth.login()" class="btn-glow w-full text-lg mt-2">เข้าสู่ระบบ</button>
+                <button onclick="App.Auth.switch('auth-signup')" class="w-full text-xs font-bold text-slate-400 uppercase tracking-tighter">ยังไม่มีบัญชี? ลงทะเบียนที่นี่</button>
+            </div>
+
+            <div id="auth-signup" class="hidden glass-panel p-8 space-y-4 shadow-xl">
+                <input type="text" id="s-name" class="input-aero" placeholder="ชื่อ-นามสกุล จริง">
+                <input type="text" id="s-user" class="input-aero" placeholder="ตั้งชื่อผู้ใช้งาน (ENG)">
+                <input type="password" id="s-pass" class="input-aero" placeholder="ตั้งรหัสผ่าน">
+                <div class="bg-amber-50 border-l-4 border-amber-400 p-4 rounded">
+                    <h2 class="text-amber-700 text-sm font-bold">⚠️ โปรดจำรหัสไว้อย่างดี</h2>
+                </div>
+                <button onclick="App.Auth.signup()" class="btn-glow w-full bg-slate-900">สร้างบัญชีผู้เรียน</button>
+                <button onclick="App.Auth.switch('auth-login')" class="w-full text-xs font-bold text-slate-400 uppercase">ย้อนกลับไปหน้าล็อกอิน</button>
+            </div>
+        </div>
+    </div>
+
+    <nav id="navbar" class="hidden fixed bottom-0 md:top-0 md:bottom-auto left-0 right-0 z-[5000] bg-white/90 backdrop-blur-2xl border-t md:border-b md:border-t-0 border-slate-200 px-4 md:px-12 py-2 md:py-3 flex items-center justify-between shadow-2xl md:shadow-none">
+        <div class="flex items-center gap-2 md:gap-8 w-full md:w-auto justify-around md:justify-start">
+            <div class="hidden md:flex items-center gap-3 mr-4">
+                <img src="https://cdn.discordapp.com/attachments/1487445558892429438/1490374296487596032/image.png?ex=69d86ffa&is=69d71e7a&hm=103e8615ce8fb5ea03ea8e1ef622b6d5fc1cf318eaadce862d62034b621afe87" class="h-10 w-10">
+            </div>
+            
+            <button onclick="App.UI.nav('dash')" id="n-dash" class="nav-item active">
+                <i data-lucide="home" class="w-5 h-5"></i> <span>หน้าหลัก</span>
+            </button>
+            <button onclick="App.UI.nav('learn')" id="n-learn" class="nav-item">
+                <i data-lucide="layers" class="w-5 h-5"></i> <span>คลังข้อสอบ</span>
+            </button>
+            <button onclick="App.UI.nav('admin')" id="n-admin" class="nav-item hidden text-rose-500">
+                <i data-lucide="shield-check" class="w-5 h-5"></i> <span>จัดการระบบ</span>
+            </button>
+            <button onclick="App.Auth.logout()" class="nav-item md:hidden text-slate-400">
+                <i data-lucide="log-out" class="w-5 h-5"></i> <span>ออก</span>
+            </button>
+        </div>
+
+        <div class="hidden md:flex items-center gap-6">
+            <div class="text-right">
+                <p id="u-name" class="font-bold text-sm text-slate-900 leading-none">ผู้ใช้งาน</p>
+                <p id="u-role" class="text-[9px] font-black text-indigo-600 uppercase tracking-tighter mt-1">สถานะ: ผู้เรียนทั่วไป</p>
+            </div>
+            <button onclick="App.Auth.logout()" class="p-2 hover:bg-rose-50 text-rose-500 rounded-full transition-colors">
+                <i data-lucide="log-out" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </nav>
+
+    <main id="main-content" class="hidden flex-1 overflow-y-auto p-6 md:p-12 lg:p-20 content-padding md:pt-24">
+        
+        <section id="v-dash" class="view-section active max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
+                <div>
+                    <h3 class="text-3xl md:text-5xl font-black tracking-tighter text-slate-900">หน้าหลัก</h3>
+                </div>
+                <div class="bg-indigo-50 px-4 py-2 rounded-2xl border border-indigo-100 flex items-center gap-3">
+                    <div class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></div>
+                    <p id="timer-live" class="text-lg font-bold tabular-nums text-indigo-600">00:00:00</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 mb-10">
+                <div class="glass-panel p-6 bg-white shadow-sm">
+                    <p class="text-[10px] font-black text-indigo-600 uppercase mb-1 tracking-widest">คะแนนเฉลี่ย</p>
+                    <h2 id="st-avg" class="text-3xl md:text-5xl font-black text-slate-900">0%</h2>
+                </div>
+                <div class="glass-panel p-6 bg-white shadow-sm">
+                    <p class="text-[10px] font-black text-slate-400 uppercase mb-1 tracking-widest">ทำข้อสอบไปแล้ว</p>
+                    <h2 id="st-count" class="text-3xl md:text-5xl font-black text-slate-900">0</h2>
+                </div>
+                <div class="glass-panel p-6 bg-white shadow-sm col-span-2 md:col-span-1">
+                    <p class="text-[10px] font-black text-slate-400 uppercase mb-1 tracking-widest">ระดับความสามารถ</p>
+                    <h2 id="st-rank" class="text-2xl font-black text-indigo-600 uppercase">Beginner</h2>
+                </div>
+            </div>
+
+            <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-4 border-l-4 border-indigo-600 pl-4">ประวัติการสอบล่าสุด</h3>
+            <div id="dash-history" class="space-y-3"></div>
+        </section>
+
+        <section id="v-learn" class="view-section max-w-6xl mx-auto">
+            <div class="flex flex-col gap-6 mb-10">
+                <h1 class="text-3xl md:text-5xl font-black tracking-tighter text-slate-900">คลังข้อสอบ</h1>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <input type="text" id="search-exam" oninput="App.UI.renderExams()" class="input-aero" placeholder="ค้นหาชื่อชุดข้อสอบ...">
+                    <select id="filter-sub" onchange="App.UI.renderExams()" class="input-aero font-bold">
+                        <option value="all">ทุกรายวิชา</option>
+                        <option>คณิตศาสตร์</option>
+                        <option>ภาษาอังกฤษ</option>
+                        <option>วิทยาศาสตร์</option>
+                        <option>ภาษาไทย</option>
+                        <option>สังคมศึกษา</option>
+                        <option>TGAT / TPAT</option>
+                        <option>IELTS</option>
+                    </select>
+                    <select id="filter-grade" onchange="App.UI.renderExams()" class="input-aero font-bold">
+                        <option value="all">ทุกระดับชั้น</option>
+                        <option>ป.1</option><option>ป.2</option><option>ป.3</option><option>ป.4</option><option>ป.5</option><option>ป.6</option>
+                        <option>ม.1</option><option>ม.2</option><option>ม.3</option><option>ม.4</option><option>ม.5</option><option>ม.6</option>
+                        <option>มหาลัย</option>
+                    </select>
+                </div>
+            </div>
+            <div id="exam-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <section id="v-admin" class="view-section max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+                <h1 class="text-3xl font-black text-slate-900 uppercase ">จัดการชุดข้อสอบ</h1>
+                <button onclick="App.Admin.openModal()" class="btn-glow w-full md:w-auto flex items-center justify-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i> เพิ่มชุดข้อสอบใหม่
+                </button>
+            </div>
+            <div class="glass-panel overflow-hidden border-slate-200 bg-white shadow-xl">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left min-w-[600px]">
+                        <thead>
+                            <tr class="bg-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                <th class="p-6">ชื่อชุดข้อสอบ / รายวิชา</th>
+                                <th class="p-6">ระดับชั้น</th>
+                                <th class="p-6 text-right">การจัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="quiz-ui" class="fixed inset-0 bg-white z-[8000] hidden flex-col">
+        <div class="p-6 md:p-12 h-full flex flex-col max-w-4xl mx-auto w-full">
+            <div class="flex justify-between items-center mb-8">
+                <span id="q-prog" class="text-[10px] font-black bg-slate-900 text-white px-4 py-1.5 rounded-full uppercase tracking-tighter">ข้อที่ 0/0</span>
+                <div class="flex items-center gap-2 text-indigo-600 font-bold tabular-nums bg-indigo-50 px-4 py-2 rounded-2xl" id="q-timer">
+                    <i data-lucide="timer" class="w-4 h-4"></i> 00:00
+                </div>
+            </div>
+            <div class="flex-1 flex flex-col justify-center">
+                <div class="mb-4 text-[10px] font-black text-indigo-400 uppercase tracking-widest" id="q-cat">วิชา: กำลังโหลด...</div>
+                <h2 id="q-text" class="text-2xl md:text-4xl font-black text-slate-900 mb-10 leading-tight">...</h2>
+                <div id="q-options" class="grid grid-cols-1 gap-3 md:gap-4"></div>
+            </div>
+            <div class="py-8 flex gap-4">
+                <button onclick="App.Quiz.close()" class="p-4 bg-slate-100 rounded-2xl text-slate-400 hover:bg-rose-50 hover:text-rose-500 transition-colors">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+                <button id="q-next" onclick="App.Quiz.next()" class="btn-glow flex-1 opacity-20 pointer-events-none text-lg">ยืนยันและไปต่อ</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="res-ui" class="fixed inset-0 bg-white/95 z-[9000] hidden items-center justify-center p-6 backdrop-blur-xl">
+        <div class="w-full max-w-sm text-center">
+            <div class="w-24 h-24 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i data-lucide="trophy" class="w-12 h-12 text-indigo-600"></i>
+            </div>
+            <p class="text-[10px] font-black text-indigo-600 uppercase tracking-widest mb-2">คะแนนรวมของคุณคือ</p>
+            <h2 id="res-score" class="text-8xl font-black italic text-slate-900 mb-6">0%</h2>
+            <p id="res-rank" class="text-sm font-bold text-slate-400 mb-10 uppercase">ประเมินผล: กำลังคำนวณ</p>
+            <button onclick="location.reload()" class="btn-glow w-full py-5 text-lg">กลับไปที่หน้าหลัก</button>
+        </div>
+    </div>
+
+    <div id="adm-modal" class="fixed inset-0 bg-slate-900/60 z-[9500] hidden items-center justify-center p-4 backdrop-blur-md">
+        <div class="glass-panel w-full max-w-2xl p-6 md:p-10 max-h-[90vh] overflow-y-auto bg-white shadow-2xl relative">
+            <div class="flex justify-between items-center mb-8">
+                <h3 class="text-xl font-bold italic tracking-tighter">สร้างชุดข้อสอบใหม่</h3>
+                <button onclick="App.Admin.closeModal()" class="text-slate-400 hover:text-rose-500 transition-colors"><i data-lucide="x-circle"></i></button>
+            </div>
+            <div class="space-y-4">
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase">ชื่อชุดข้อสอบ</label>
+                    <input type="text" id="adm-title" class="input-aero" placeholder="ตัวอย่าง: แนวข้อสอบ TGAT 2569">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-slate-400 uppercase">หมวดวิชา</label>
+                        <select id="adm-subject" class="input-aero font-bold">
+                            <option>คณิตศาสตร์</option><option>ภาษาอังกฤษ</option><option>วิทยาศาสตร์</option>
+                            <option>ภาษาไทย</option><option>สังคมศึกษา</option><option>IELTS</option><option>TGAT</option>
+                        </select>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-slate-400 uppercase">ระดับชั้น</label>
+                        <select id="adm-grade" class="input-aero font-bold">
+                            <option>ป.1</option><option>ป.2</option><option>ป.3</option><option>ป.4</option><option>ป.5</option><option>ป.6</option>
+                            <option>ม.1</option><option>ม.2</option><option>ม.3</option><option>ม.4</option><option>ม.5</option><option>ม.6</option>
+                            <option>มหาลัย</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="adm-qs" class="space-y-6 pt-4 border-t border-slate-50"></div>
+                <button onclick="App.Admin.addQ()" class="w-full py-4 border-2 border-dashed border-slate-200 rounded-2xl text-[10px] font-black text-slate-400 uppercase hover:bg-slate-50 hover:border-indigo-200 transition-all">+ เพิ่มคำถามใหม่</button>
+                <button onclick="App.Admin.save()" class="btn-glow w-full py-5 text-lg">บันทึกชุดข้อสอบเข้าระบบ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const App = {
+            Key: 'S1S_INF35_TH_FINAL',
+            DB: JSON.parse(localStorage.getItem('S1S_INF35_TH_FINAL')) || {
+                users: { "admin": { u: "admin", p: "admin1516", name: "ผู้ดูแลระบบ", role: "ADMIN", history: [] } },
+                exams: [
+                    { id: 1, title: "ปูพื้นฐานคณิตศาสตร์ 01", subject: "คณิตศาสตร์", grade: "ม.ต้น", qs: [{ q: "รากที่สองของ 625 คือเท่าไหร่?", a: ["15", "25", "35", "45"], c: 1 }] },
+                    { id: 2, title: "English Tense Review", subject: "ภาษาอังกฤษ", grade: "ม.ปลาย", qs: [{ q: "He ____ soccer every Sunday.", a: ["play", "played", "playing", "plays"], c: 3 }] }
+                ]
+            },
+            Session: null, Timer: null, Elapsed: 0,
+
+            Init() {
+                const s = sessionStorage.getItem('S1S_ACTIVE_SESS');
+                if(s) { 
+                    const sessionData = JSON.parse(s);
+                    // Sync session with DB to get latest history
+                    this.Session = this.DB.users[sessionData.u] || sessionData;
+                    this.Auth.launch(); 
+                }
+                lucide.createIcons();
+                setInterval(() => {
+                    const el = document.getElementById('timer-live');
+                    if(el) el.innerText = new Date().toLocaleTimeString('th-TH');
+                }, 1000);
+            },
+
+            Auth: {
+                switch(id) {
+                    document.getElementById('auth-login').classList.add('hidden');
+                    document.getElementById('auth-signup').classList.add('hidden');
+                    document.getElementById(id).classList.remove('hidden');
+                },
+                signup() {
+                    const name = document.getElementById('s-name').value, u = document.getElementById('s-user').value, p = document.getElementById('s-pass').value;
+                    if(!name || !u || !p) return alert("กรุณากรอกข้อมูลให้ครบทุกช่อง");
+                    if(App.DB.users[u]) return alert("ชื่อผู้ใช้งานนี้มีอยู่ในระบบแล้ว");
+                    
+                    App.DB.users[u] = { u, p, name, role: "STUDENT", history: [] };
+                    localStorage.setItem(App.Key, JSON.stringify(App.DB));
+                    alert("ลงทะเบียนสำเร็จแล้ว!"); 
+                    this.switch('auth-login');
+                },
+                login() {
+                    const u = document.getElementById('l-user').value, p = document.getElementById('l-pass').value;
+                    const user = App.DB.users[u];
+                    if(user && user.p === p) {
+                        App.Session = user;
+                        sessionStorage.setItem('S1S_ACTIVE_SESS', JSON.stringify(user));
+                        this.launch();
+                    } else alert("ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง");
+                },
+                launch() {
+                    document.getElementById('auth-screen').style.display = 'none';
+                    document.getElementById('navbar').classList.replace('hidden', 'flex');
+                    document.getElementById('main-content').classList.replace('hidden', 'block');
+                    document.getElementById('u-name').innerText = App.Session.name;
+                    document.getElementById('u-role').innerText = `สถานะ: ${App.Session.role === 'ADMIN' ? 'ผู้ดูแลระบบ' : 'ผู้เรียนทั่วไป'}`;
+                    
+                    if(App.Session.role === 'ADMIN') {
+                        document.getElementById('n-admin').classList.remove('hidden');
+                    }
+                    
+                    App.UI.renderDash(); 
+                    App.UI.renderExams(); 
+                    App.UI.renderAdmin();
+                    lucide.createIcons();
+                },
+                logout() { 
+                    sessionStorage.clear(); 
+                    location.reload(); 
+                }
+            },
+
+            UI: {
+                nav(id) {
+                    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+                    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+                    document.getElementById(`v-${id}`).classList.add('active');
+                    document.getElementById(`n-${id}`).classList.add('active');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                },
+                renderDash() {
+                    const h = App.Session.history || [];
+                    const avg = h.length ? Math.round(h.reduce((a,b)=>a+b.score,0)/h.length) : 0;
+                    document.getElementById('st-avg').innerText = avg + '%';
+                    document.getElementById('st-count').innerText = h.length;
+                    document.getElementById('st-rank').innerText = avg > 80 ? 'ดีเยี่ยม' : (avg > 50 ? 'ปานกลาง' : 'เริ่มเรียนรู้');
+                    
+                    document.getElementById('dash-history').innerHTML = h.slice(-5).reverse().map(l => `
+                        <div class="glass-panel p-4 flex justify-between items-center bg-white shadow-sm hover:border-indigo-100 transition-all">
+                            <div class="overflow-hidden">
+                                <p class="font-bold text-slate-800 truncate text-sm">${l.title}</p>
+                                <p class="text-[9px] font-bold text-slate-400 italic">${l.date}</p>
+                            </div>
+                            <span class="text-xl font-black text-indigo-600">${l.score}%</span>
+                        </div>
+                    `).join('') || '<p class="text-center py-10 opacity-30 text-xs font-bold uppercase">ยังไม่พบข้อมูลประวัติ</p>';
+                },
+                renderExams() {
+                    const sub = document.getElementById('filter-sub').value;
+                    const grd = document.getElementById('filter-grade').value;
+                    const query = document.getElementById('search-exam').value.toLowerCase(); 
+                    
+                    const filtered = App.DB.exams.filter(e => 
+                        (sub === 'all' || e.subject === sub) && 
+                        (grd === 'all' || e.grade === grd) &&
+                        e.title.toLowerCase().includes(query)
+                    );
+                    
+                    document.getElementById('exam-grid').innerHTML = filtered.map(e => `
+                        <div onclick="App.Quiz.start(${e.id})" class="glass-panel p-6 cursor-pointer group hover:border-indigo-400 hover:-translate-y-1 transition-all bg-white shadow-sm">
+                            <div class="flex gap-2 mb-3">
+                                <span class="bg-indigo-50 text-indigo-600 text-[9px] font-black px-2.5 py-1 rounded-full uppercase">${e.subject}</span>
+                                <span class="bg-slate-100 text-slate-500 text-[9px] font-black px-2.5 py-1 rounded-full uppercase">${e.grade}</span>
+                            </div>
+                            <h4 class="text-lg font-bold group-hover:text-indigo-600 transition-colors leading-tight">${e.title}</h4>
+                            <p class="text-[10px] text-slate-400 mt-5 flex items-center gap-2 font-bold uppercase">
+                                <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> ${e.qs.length} คำถาม
+                            </p>
+                        </div>
+                    `).join('');
+                    lucide.createIcons();
+                },
+                renderAdmin() {
+                    document.getElementById('admin-table').innerHTML = App.DB.exams.map(e => `
+                        <tr class="hover:bg-slate-50/50 transition-colors">
+                            <td class="p-6 font-bold">
+                                <p class="text-slate-800">${e.title}</p>
+                                <p class="text-[10px] text-indigo-500 uppercase font-black">${e.subject}</p>
+                            </td>
+                            <td class="p-6 font-bold text-slate-400 text-xs">${e.grade}</td>
+                            <td class="p-6 text-right">
+                                <button onclick="App.Admin.del(${e.id})" class="text-rose-500 font-black text-[10px] uppercase hover:bg-rose-50 px-3 py-1.5 rounded-lg transition-all">ลบชุดนี้</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            },
+
+            Quiz: {
+                active: null,
+                start(id) {
+                    const ex = App.DB.exams.find(x => x.id === id);
+                    if(!ex) return alert("ไม่พบข้อมูลข้อสอบ");
+                    this.active = { ex, idx: 0, ans: [] }; 
+                    App.Elapsed = 0;
+                    document.getElementById('quiz-ui').classList.replace('hidden', 'flex');
+                    this.draw(); 
+                    this.timer();
+                },
+                timer() {
+                    clearInterval(App.Timer);
+                    App.Timer = setInterval(() => { 
+                        App.Elapsed++; 
+                        const m = String(Math.floor(App.Elapsed/60)).padStart(2,'0');
+                        const s = String(App.Elapsed%60).padStart(2,'0'); 
+                        document.getElementById('q-timer').innerHTML = `<i data-lucide="timer" class="w-4 h-4"></i> ${m}:${s}`; 
+                    }, 1000);
+                },
+                draw() {
+                    const q = this.active.ex.qs[this.active.idx];
+                    document.getElementById('q-prog').innerText = `ข้อที่ ${this.active.idx+1} จาก ${this.active.ex.qs.length}`;
+                    document.getElementById('q-cat').innerText = `วิชา: ${this.active.ex.subject} (${this.active.ex.grade})`;
+                    document.getElementById('q-text').innerText = q.q;
+                    document.getElementById('q-options').innerHTML = q.a.map((o,i) => `
+                        <button onclick="App.Quiz.pick(${i})" class="w-full text-left p-5 border-2 border-slate-100 rounded-2xl font-bold text-sm md:text-base hover:bg-indigo-50/50 hover:border-indigo-100 transition-all flex justify-between items-center group">
+                            <span>${o}</span>
+                            <div class="w-5 h-5 rounded-full border-2 border-slate-200 group-hover:border-indigo-300 transition-all flex items-center justify-center">
+                                <div class="w-2.5 h-2.5 rounded-full bg-indigo-600 opacity-0 transition-opacity q-dot"></div>
+                            </div>
+                        </button>`).join('');
+                    document.getElementById('q-next').classList.add('opacity-20', 'pointer-events-none');
+                    lucide.createIcons();
+                },
+                pick(i) {
+                    this.active.ans[this.active.idx] = i;
+                    const btns = document.querySelectorAll('#q-options button');
+                    btns.forEach((b,idx) => {
+                        const isChosen = idx === i;
+                        b.classList.toggle('border-indigo-600', isChosen);
+                        b.classList.toggle('bg-indigo-50', isChosen);
+                        b.querySelector('.q-dot').classList.toggle('opacity-100', isChosen);
+                    });
+                    document.getElementById('q-next').classList.remove('opacity-20', 'pointer-events-none');
+                },
+                next() { 
+                    if(this.active.idx < this.active.ex.qs.length - 1) { 
+                        this.active.idx++; 
+                        this.draw(); 
+                    } else {
+                        this.finish(); 
+                    }
+                },
+                finish() {
+                    clearInterval(App.Timer);
+                    let ok = 0; 
+                    this.active.ex.qs.forEach((q,i) => { 
+                        if(this.active.ans[i] === q.c) ok++; 
+                    });
+                    
+                    const score = Math.round((ok/this.active.ex.qs.length)*100);
+                    
+                    // Save to user history in DB
+                    const result = { 
+                        title: this.active.ex.title, 
+                        score, 
+                        date: new Date().toLocaleDateString('th-TH') 
+                    };
+                    
+                    App.Session.history.push(result);
+                    App.DB.users[App.Session.u].history = App.Session.history;
+                    
+                    localStorage.setItem(App.Key, JSON.stringify(App.DB));
+                    
+                    document.getElementById('res-score').innerText = score + '%';
+                    document.getElementById('res-rank').innerText = `ทำถูกทั้งหมด ${ok} จาก ${this.active.ex.qs.length} ข้อ`;
+                    document.getElementById('res-ui').classList.replace('hidden', 'flex');
+                    lucide.createIcons();
+                },
+                close() { 
+                    if(confirm("ต้องการยกเลิกการทำข้อสอบใช่หรือไม่? คะแนนจะไม่ถูกบันทึก")) {
+                        location.reload(); 
+                    }
+                }
+            },
+
+            Admin: {
+                openModal() { 
+                    document.getElementById('adm-modal').classList.replace('hidden', 'flex'); 
+                    document.getElementById('adm-qs').innerHTML = "";
+                    this.addQ(); 
+                },
+                closeModal() { 
+                    document.getElementById('adm-modal').classList.replace('flex', 'hidden'); 
+                    document.getElementById('adm-qs').innerHTML = ""; 
+                    document.getElementById('adm-title').value = "";
+                },
+                addQ() {
+                    const div = document.createElement('div'); 
+                    div.className = "p-6 border-2 border-slate-50 rounded-2xl space-y-4 q-block bg-slate-50/50 relative";
+                    div.innerHTML = `
+                        <button onclick="this.parentElement.remove()" class="absolute top-2 right-2 text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        <input type="text" class="input-aero w-full adm-q font-bold" placeholder="ระบุคำถามตรงนี้...">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            ${[0,1,2,3].map(i => `<input type="text" class="input-aero text-xs adm-o-${i}" placeholder="ตัวเลือกที่ ${i+1}">`).join('')}
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[9px] font-black text-indigo-400 uppercase ml-1">เฉลยคำตอบที่ถูกต้อง</label>
+                            <select class="input-aero text-xs font-bold adm-c">
+                                <option value="0">ตัวเลือกที่ 1 ถูก</option>
+                                <option value="1">ตัวเลือกที่ 2 ถูก</option>
+                                <option value="2">ตัวเลือกที่ 3 ถูก</option>
+                                <option value="3">ตัวเลือกที่ 4 ถูก</option>
+                            </select>
+                        </div>`;
+                    document.getElementById('adm-qs').appendChild(div);
+                    lucide.createIcons();
+                },
+                save() {
+                    const title = document.getElementById('adm-title').value;
+                    const subject = document.getElementById('adm-subject').value;
+                    const grade = document.getElementById('adm-grade').value;
+                    const qBlocks = document.querySelectorAll('.q-block');
+                    
+                    const qs = Array.from(qBlocks).map(b => ({
+                        q: b.querySelector('.adm-q').value,
+                        a: [
+                            b.querySelector('.adm-o-0').value, 
+                            b.querySelector('.adm-o-1').value, 
+                            b.querySelector('.adm-o-2').value, 
+                            b.querySelector('.adm-o-3').value
+                        ],
+                        c: parseInt(b.querySelector('.adm-c').value)
+                    }));
+
+                    if(!title || qs.length === 0 || qs.some(q => !q.q || q.a.some(opt => !opt))) {
+                        return alert("กรุณาระบุชื่อชุดข้อสอบและกรอกคำถาม/ตัวเลือกให้ครบทุกช่อง");
+                    }
+
+                    const newExam = {
+                        id: Date.now(),
+                        title, subject, grade, qs
+                    };
+
+                    App.DB.exams.push(newExam);
+                    localStorage.setItem(App.Key, JSON.stringify(App.DB));
+                    
+                    alert("บันทึกชุดข้อสอบสำเร็จ!");
+                    this.closeModal();
+                    App.UI.renderExams();
+                    App.UI.renderAdmin();
+                },
+                del(id) {
+                    if(confirm("ยืนยันการลบชุดข้อสอบนี้?")) {
+                        App.DB.exams = App.DB.exams.filter(x => x.id !== id);
+                        localStorage.setItem(App.Key, JSON.stringify(App.DB));
+                        App.UI.renderExams();
+                        App.UI.renderAdmin();
+                    }
+                }
+            }
+        };
+
+        // Initialize App on load
+        window.onload = () => App.Init();
+    </script>
+</body>
+</html>
